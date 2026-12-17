@@ -62,24 +62,40 @@ INCLUDE_MEMBER_HEADER = True
 # Pick exactly 4 members (file names without .png, listed left to right),
 # e.g. ["marion", "celeste", "christoph", "gaelle"].
 # Leave empty to pick 4 at random (stable for the same day, different next time).
-HEADER_MEMBERS = ["marion", "celeste", "christoph", "gaelle"]
+HEADER_MEMBERS = ["roxane", "ulysse", "batiste", "gabriel"]
 
 # Never picked at random (duplicates / placeholders)
 HEADER_EXCLUDE = {"unnamed", "benjamin2", "roxane_2"}
 
 # Intro paragraph under the greeting — update before each send. Plain text, no HTML needed.
-INTRO_FR = ("Après un show de rentrée qui nous a emmenés tout autour du monde, le mois "
-            "d'octobre s'annonce encore plus fantastique avec la LIBER : nous jouerons d'abord avec "
-            "nos amies de PENG Impro à Münster le 11 octobre puis à l'ACUD le 18 pour un "
-            "mini-match + un long format FILM NOIR qui s'annoncent excellents !")
-INTRO_DE = ("Nach einer Auftaktshow, die uns einmal um die ganze Welt geführt hat, wird der Oktober "
-            "mit der LIBER noch fantastischer: Zuerst spielen wir am 11. Oktober mit unseren Freundinnen "
-            "von PENG Impro in Münster, dann am 18. im ACUD ein Mini-Match + eine Longform FILM NOIR "
-            "– das wird großartig!")
+# A blank line ("\n\n") starts a new paragraph.
+INTRO_FR = ("Ça y est, l'année 2026 touche déjà à sa fin, et elle a été haute en couleurs pour la "
+            "LIBER 🥳 : près d'une vingtaine de spectacles à travers l'Allemagne et la France (Berlin "
+            "bien sûr, mais aussi Le Havre, Langeais, Turckheim, Münster, Plaisir, etc...) et plein de "
+            "nouveaux formats pour votre plus grand plaisir : du Film Noir au Mockumentary en passant "
+            "par la colonie de vacances ! ✨✨"
+            "\n\n"
+            "2026 a été particulièrement belle grâce à vous, cher public, et pour bien terminer l'année "
+            "on vous prépare encore plus de rire et d'émotions dès dimanche prochain avec notre "
+            "spectacle de Noël, comme toujours à l'ACUD Theater à 19h. On espère vous y voir "
+            "nombreuses ! 🧚🧑‍🎄🧙🏻")
+INTRO_DE = ("Das war's schon: Das Jahr 2026 neigt sich dem Ende zu, und es war für die LIBER richtig "
+            "bunt 🥳: fast zwanzig Shows quer durch Deutschland und Frankreich (natürlich in Berlin, "
+            "aber auch in Le Havre, Langeais, Turckheim, Münster, Plaisir usw.) und jede Menge neue "
+            "Formate für euer Vergnügen: vom Film Noir über die Mockumentary bis zum Ferienlager! ✨✨"
+            "\n\n"
+            "2026 war vor allem dank euch, liebes Publikum, so schön – und um das Jahr gebührend "
+            "abzuschließen, haben wir schon diesen Sonntag noch mehr Lachen und Emotionen für euch: "
+            "unsere Weihnachtsshow, wie immer um 19 Uhr im ACUD Theater. Wir hoffen, euch zahlreich "
+            "zu sehen! 🧚🧑‍🎄🧙🏻")
+
+# Ticket link for the next show card. Empty = use the YesTicket feed URL
+# (or the general events page if that URL looks malformed).
+NEXT_SHOW_URL = "https://www.yesticket.org/event/fr/-liber-improv-show-spcial-nol-weihnachtsshow-fr-d-20-12-26"
 
 # News section (below the next show, replaces the old Courses section).
 # Update the texts before each send. Plain text, no HTML needed.
-INCLUDE_NEWS = True   # set to False to leave the news section out
+INCLUDE_NEWS = False  # set to False to leave the news section out
 NEWS_TITLE_FR = "Retour sur le dernier show"
 NEWS_TITLE_DE = "Rückblick auf die letzte Show"
 NEWS_FR = ("Quel show incroyable dimanche dernier ! Une croisière intersidérale si romantique, "
@@ -100,11 +116,15 @@ NEWS_IMAGE_CREDIT = "© Photo: Christian"
 
 # "LIBER on tour" section (guest shows elsewhere, below the next show).
 INCLUDE_TOUR   = True   # set to False to leave the section out
-TOUR_TITLE_FR  = "La LIBER en vadrouille"
-TOUR_TITLE_DE  = "LIBER unterwegs"
-TOUR_FR        = ("Le 11 octobre, la LIBER part à Münster pour jouer avec Peng! Impro !")
-TOUR_DE        = ("Am 11. Oktober geht die LIBER nach Münster und spielt mit Peng! Impro!")
-TOUR_LINK      = "https://www.peng-impro.de/termine/"   # ticket link (empty = no button)
+TOUR_TITLE_FR  = "Et en 2027 ?"
+TOUR_TITLE_DE  = "Und 2027?"
+TOUR_FR        = ("Et 2027 ne sera bien sûr pas en reste, puisque nous jouerons avec les Nimprotequoi "
+                  "de Paris dès le mois de janvier, les Mafias Penguins de Berlin en mars et nous "
+                  "déplacerons à Marseille et Genève ! ☀️🌈")
+TOUR_DE        = ("Und 2027 steht dem natürlich in nichts nach: Wir spielen schon im Januar mit den "
+                  "Nimprotequoi aus Paris, im März mit den Mafias Penguins aus Berlin, und wir reisen "
+                  "nach Marseille und Genf! ☀️🌈")
+TOUR_LINK      = ""   # ticket link (empty = no button)
 
 YT_ICAL_URL    = "https://www.yesticket.org/ical/liber-ligue-dimpro-de-berlin.ics"
 INSTAGRAM_USER = "liber.impro"
@@ -369,8 +389,10 @@ def show_card(show, lang):
     date_str = _fmt_date(show.get("date", ""), lang)
     time_str = show.get("time", "")
     raw_url  = show.get("url", "") or ""
+    if NEXT_SHOW_URL and show.get("_next"):
+        raw_url = NEXT_SHOW_URL
     # Fall back to the general events page if the slug looks malformed (leading dash)
-    if not raw_url or re.search(r"/event/[a-z]{2}/-", raw_url):
+    elif not raw_url or re.search(r"/event/[a-z]{2}/-", raw_url):
         raw_url = "https://www.yesticket.org/events/fr/liber-ligue-dimpro-de-berlin/"
     url      = h(raw_url)
     img      = show.get("image_url")
@@ -395,7 +417,7 @@ def show_card(show, lang):
       <tr><td class="white-bg" bgcolor="#fff" style="background:#fff;padding:22px 28px">
         <p class="brand-text" style="margin:0 0 8px;font-size:12px;font-weight:bold;color:{BLUE};
                   text-transform:uppercase;letter-spacing:0.08em">
-          {h(date_str)}{time_row}
+          {date_str}{time_row}
         </p>
         <h3 class="navy-text" style="margin:0 0 12px;font-size:22px;font-weight:bold;color:#0a0a2e;
                    font-family:Georgia,'Times New Roman',serif">{title}</h3>
@@ -433,7 +455,7 @@ def lang_section(shows, lang, news_img_url=None):
     if lang == "fr":
         lang_label  = "Version fran&#231;aise"
         greeting    = "Bonjour &#224; toutes et tous,"
-        intro       = _entities(INTRO_FR)
+        intro_txt   = INTRO_FR
         shows_h     = "Prochain spectacle"
         no_shows    = "Aucun spectacle pr&#233;vu pour le moment."
         news_h      = NEWS_TITLE_FR
@@ -444,7 +466,7 @@ def lang_section(shows, lang, news_img_url=None):
     else:
         lang_label  = "Deutsche Version"
         greeting    = "Hallo zusammen,"
-        intro       = _entities(INTRO_DE)
+        intro_txt   = INTRO_DE
         shows_h     = "N&#228;chste Auff&#252;hrung"
         no_shows    = "Derzeit keine Auff&#252;hrungen geplant."
         news_h      = NEWS_TITLE_DE
@@ -452,6 +474,12 @@ def lang_section(shows, lang, news_img_url=None):
         tour_h      = TOUR_TITLE_DE
         tour        = TOUR_DE
         tour_btn    = "Tickets"
+
+    paras = [p.strip() for p in intro_txt.split("\n\n") if p.strip()]
+    intro = "".join(
+        f'<p class="text-444" style="margin:{"0" if i == len(paras) - 1 else "0 0 14px"};'
+        f'font-size:15px;color:#444;line-height:1.7">{_entities(p)}</p>'
+        for i, p in enumerate(paras))
 
     news_img = f"""<img src="{h(news_img_url)}" alt="" width="{NEWS_IMG_W}"
            style="width:100%;max-width:{NEWS_IMG_W}px;height:auto;display:block;border:0;border-radius:10px;margin:0 0 18px"/>
@@ -486,7 +514,7 @@ def lang_section(shows, lang, news_img_url=None):
       <p class="text-444" style="margin:0;font-size:15px;color:#444;line-height:1.7">{_entities(tour)}</p>{tour_button}
     </td>
   </tr>""" if INCLUDE_TOUR and tour else ""
-    shows_html   = "".join(show_card(s, lang) for s in shows[:1]) or f'<p style="color:#888;font-size:14px;padding:8px 0">{no_shows}</p>'
+    shows_html   = "".join(show_card({**s, "_next": True}, lang) for s in shows[:1]) or f'<p style="color:#888;font-size:14px;padding:8px 0">{no_shows}</p>'
 
     return f"""
   <!-- LANG BADGE {lang.upper()} -->
@@ -501,7 +529,7 @@ def lang_section(shows, lang, news_img_url=None):
   <tr>
     <td class="white-bg" bgcolor="{WHITE}" style="background:{WHITE};padding:28px 32px 14px">
       <p class="navy-text" style="margin:0 0 6px;font-size:17px;font-weight:bold;color:#0a0a2e">{greeting}</p>
-      <p class="text-444" style="margin:0;font-size:15px;color:#444;line-height:1.7">{intro}</p>
+      {intro}
     </td>
   </tr>
 
